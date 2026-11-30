@@ -1,0 +1,12 @@
+[Unit]
+Description=Configure NVIDIA GeForce RTX 4060 Laptop GPU clock range
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nvidia-smi -i 0000:64:00.0 -lgc 900,3105
+ExecStop=/usr/bin/nvidia-smi -i 0000:64:00.0 -rgc
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
