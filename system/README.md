@@ -48,6 +48,14 @@ sudo rm /etc/systemd/system/nvidia-rtx4060-clocks.service
 sudo systemctl daemon-reload
 ```
 
+**Monitoring**
+
+```bash
+nvidia-smi \
+    --query-gpu=clocks.gr,clocks.mem,pstate \
+    --format=csv -lms 200
+```
+
 Stopping the service restores NVIDIA's default GPU clock management.
 
 **Notes**
