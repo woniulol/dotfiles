@@ -194,10 +194,9 @@ sudo pacman -S --needed fcitx5-rime
 yay -S --needed rime-ice-git
 
 # 词库、语法库
-# mkdir -p "${HOME}/.local/share/fcitx5/rime"
+mkdir -p "${HOME}/.local/share/fcitx5/rime"
 git clone https://github.com/rime/plum.git "${HOME}/.local/share/plum"
 cd "${HOME}/.local/share/plum"
-
 rime_dir="${HOME}/.local/share/fcitx5/rime" \
     bash rime-install iDvel/rime-ice:others/recipes/grammar:schema=rime_ice
 
@@ -209,7 +208,6 @@ sudo pacman -S --needed \
     mpc \
     rmpc \
     mpd-mpris
-
 
 mkdir -p "${HOME}/.config/mpd"
 mkdir -p "${HOME}/.local/share/mpd/playlists"
@@ -258,6 +256,8 @@ find /tmp/LxgwBright-Code/LxgwBrightCodeNF \
 fc-cache -f
 rm -rf /tmp/LxgwBright-Code
 
+sudo pacman -S ttf-monofur-nerd
+
 # backup
 sudo pacman -S --needed timeshift
 sudo systemctl enable --now cronie.service
@@ -269,15 +269,27 @@ sudo vim /etc/pacman.conf
 # Include = /etc/pacman.d/mirrorlist
 
 sudo pacman -Syu --needed \
-    steam \
     lib32-mesa \
     lib32-nvidia-utils \
     lib32-vulkan-radeon \
     vulkan-tools \
     nvidia-prime
 
+# change the gpu frequency range (for 4060 only) to avoid frequency scaling issue
+# see ./system/README.md
+# sudo nvidia-smi -lgc 600,3105
+# see /system/etc/systemd
+# restore
+# sudo nvidia-smi -rgc
+
 # sidebutton
 sudo pacman -S --needed libinput-tools
 sudo pacman -S --needed piper libratbag
-sudo systemctl start ratbagd.service
+sudo systemctl start ratbagd.servicea
 # piper => to do the configuration
+
+# whiteboard
+sudo pacman -S xournalpp
+
+# Microphone noise suppression (see docs/microphone.md)
+sudo pacman -S --needed alsa-utils noise-suppression-for-voice
