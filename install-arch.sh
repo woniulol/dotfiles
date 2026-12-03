@@ -47,6 +47,7 @@ sudo systemctl enable --now power-profiles-daemon.service
 
 sudo pacman -S \
     fastfetch \
+    alacritty \
     ghostty
 
 # gpu
@@ -257,6 +258,8 @@ fc-cache -f
 rm -rf /tmp/LxgwBright-Code
 
 sudo pacman -S ttf-monofur-nerd
+# sudo pacman -S ttf-fira-code
+sudo pacman -S ttf-annotationmono-nerd
 
 # backup
 sudo pacman -S --needed timeshift
@@ -293,3 +296,10 @@ sudo pacman -S xournalpp
 
 # Microphone noise suppression (see docs/microphone.md)
 sudo pacman -S --needed alsa-utils noise-suppression-for-voice
+
+# tailscale
+sudo pacman -S tailscale
+sudo systemctl enable --now tailscaled.service
+sudo tailscale up
+# tailscale status
+# tailscale ip -4
