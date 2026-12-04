@@ -1,0 +1,148 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+    "logo": {
+        "source": "arch",
+        "padding": {
+            "top": 0,
+            "left": 1,
+            "right": 3
+        },
+        "color": {
+            "1": "cyan",
+            "2": "cyan"
+        }
+    },
+
+    "display": {
+        "separator": "  ",
+        "brightColor": false,
+        "color": {
+            "keys": "cyan",
+            "title": "cyan"
+        },
+        "key": {
+            "width": 13
+        },
+        "percent": {
+            "type": 1
+        }
+    },
+
+    "modules": [
+        "title",
+
+        // System
+        {
+            "type": "os",
+            "key": " OS"
+        },
+        {
+            "type": "host",
+            "key": "󰌢 Host"
+        },
+        {
+            "type": "kernel",
+            "key": " Kernel",
+            "format": "{release}"
+        },
+        {
+            "type": "uptime",
+            "key": "󰅐 Uptime"
+        },
+
+        // Environment
+        {
+            "type": "wm",
+            "key": " WM"
+        },
+        {
+            "type": "terminal",
+            "key": " Terminal"
+        },
+        {
+            "type": "terminalfont",
+            "key": " Font"
+        },
+        {
+            "type": "shell",
+            "key": " Shell"
+        },
+        {
+            "type": "display",
+            "key": "󰍹 Display",
+            "format": "{width}x{height} @ {refresh-rate}Hz"
+        },
+
+        // CPU
+        {
+            "type": "cpu",
+            "key": " CPU",
+            "temp": true,
+            "format": "{name}{?temperature} · {temperature}{?}"
+        },
+
+        // Integrated GPU
+        {
+            "type": "gpu",
+            "key": "󰢮 iGPU",
+            "hideType": "discrete",
+            "temp": true,
+            "format": "{name}{?temperature} · {temperature}{?}"
+        },
+        {
+            "type": "gpu",
+            "key": "  └─ Driver",
+            "hideType": "discrete",
+            "format": "{driver}"
+        },
+
+        // Discrete GPU
+        {
+            "type": "gpu",
+            "key": "󰢮 dGPU",
+            "hideType": "integrated",
+            "temp": true,
+            "format": "{name}{?temperature} · {temperature}{?}"
+        },
+        {
+            "type": "gpu",
+            "key": "  └─ Driver",
+            "hideType": "integrated",
+            "format": "{driver}"
+        },
+
+        // Resources
+        {
+            "type": "memory",
+            "key": " Memory"
+        },
+        {
+            "type": "swap",
+            "key": "󰾴 Swap"
+        },
+        {
+            "type": "disk",
+            "key": "󰋊 Storage",
+            "folders": "/"
+        },
+        {
+            "type": "battery",
+            "key": "󰁹 Battery"
+        },
+
+        "break",
+
+        // ANSI Palette — Normal
+        {
+            "type": "custom",
+            "format": "{#black}\uE0B2\uE0B0  {#red}\uE0B2\uE0B0  {#green}\uE0B2\uE0B0  {#yellow}\uE0B2\uE0B0  {#blue}\uE0B2\uE0B0  {#magenta}\uE0B2\uE0B0  {#cyan}\uE0B2\uE0B0  {#white}\uE0B2\uE0B0{#}"
+        },
+
+        // ANSI Palette — Bright
+        {
+            "type": "custom",
+            "format": "{#light_black}\uE0B2\uE0B0  {#light_red}\uE0B2\uE0B0  {#light_green}\uE0B2\uE0B0  {#light_yellow}\uE0B2\uE0B0  {#light_blue}\uE0B2\uE0B0  {#light_magenta}\uE0B2\uE0B0  {#light_cyan}\uE0B2\uE0B0  {#light_white}\uE0B2\uE0B0{#}"
+        }
+    ]
+}
