@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROGRAM=${0##*/}
+DEFAULT_COOKIES="chromium+gnomekeyring:${HOME}/.config/net.imput.helium/Default"
+
+usage() {
+    cat <<'HELP'
+Usage:
+  bmusic inspect URL [--json] [--cookies-from-browser SPEC | --no-cookies]
+  bmusic download URL [options]
+
+Download options:
+  -f, --format ID              yt-dlp format selector (default: 30251/bestaudio)
+  -d, --dir DIR                Destination directory (default: ~/Music)
+  -n, --name NAME              Output filename stem, without extension
+      --convert MODE          auto | none | flac | mp3 (default: auto)
+      --title TEXT            Embed track title metadata
+      --artist TEXT           Embed artist metadata
+      --album TEXT            Embed album metadata
+      --cookies-from-browser SPEC   Override browser cookie source
+      --no-cookies            Do not read browser cookies
+  -h, --help                  Show help
+
+Defaults:
+  Cookies: Helium Chromium profile via gnome-keyring.
+  auto: losslessly remux FLAC audio (e.g. FLAC in M4A) into .flac;
+        otherwise preserve the downloaded audio/container.
+  No prompts; existing destination files are never overwritten.
+
+Examples:
+  bmusic inspect 'https://www.bilibili.com/video/BV...'
+  bmusic inspect 'https://www.bilibili.com/video/BV...' --json
+  bmusic download 'https://www.bilibili.com/video/BV...' --format 30251 --name 'Song'
+  bmusic download 'https://www.bilibili.com/video/BV...' --convert flac --artist 'Artist'
+HELP
+}
+
+fail() { printf 'bmusic: %s\n' "$*" >&2; exit 1; }
+require() { command -v "$1" >/dev/null 2>&1 || fail "missing dependency: $1"; }
+
+[[ $# -gt 0 ]] || { usage; exit 2; }
+command=$1; shift
+case "$command" in
+    -h|--help|help) usage; exit 0 ;;
+    inspect|download) ;;
+    *) fail "unknown subcommand: $command (see --help)" ;;
+esac
+
+[[ $# -gt 0 ]] || fail "missing URL"
+url=$1; shift
+[[ "$url" =~ ^https?:// ]] || fail 'URL must begin with https:// or http://'
+
+format='30251/bestaudio'
+out_dir="${HOME}/Music"
+name=''
+convert='auto'
+title=''
+artist=''
+album=''
+json=false
+cookie_spec=$DEFAULT_COOKIES
+
+while (($#)); do
+    case "$1" in
+        -f|--format) (($# >= 2)) || fail "missing value for $1"; format=$2; shift 2 ;;
+        -d|--dir) (($# >= 2)) || fail "missing value for $1"; out_dir=$2; shift 2 ;;
+        -n|--name) (($# >= 2)) || fail "missing value for $1"; name=$2; shift 2 ;;
+        --convert) (($# >= 2)) || fail "missing value for $1"; convert=$2; shift 2 ;;
+        --title) (($# >= 2)) || fail "missing value for $1"; title=$2; shift 2 ;;
+        --artist) (($# >= 2)) || fail "missing value for $1"; artist=$2; shift 2 ;;
+        --album) (($# >= 2)) || fail "missing value for $1"; album=$2; shift 2 ;;
+        --cookies-from-browser) (($# >= 2)) || fail "missing value for $1"; cookie_spec=$2; shift 2 ;;
+        --no-cookies) cookie_spec=''; shift ;;
+        --json) json=true; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) fail "unknown option: $1" ;;
+    esac
+done
+
+require yt-dlp
+cookie_args=()
+[[ -z "$cookie_spec" ]] || cookie_args=(--cookies-from-browser "$cookie_spec")
+
+if [[ "$command" == inspect ]]; then
+    if [[ "$json" == true ]]; then
+        exec yt-dlp --no-playlist "${cookie_args[@]}" --dump-single-json "$url"
+    fi
+    exec yt-dlp --no-playlist "${cookie_args[@]}" --list-formats "$url"
+fi
+
+[[ "$json" == false ]] || fail '--json is only supported for inspect'
+case "$convert" in auto|none|flac|mp3) ;; *) fail "invalid --convert: $convert" ;; esac
+[[ -n "$format" ]] || fail 'format cannot be empty'
+if [[ -n "$name" ]]; then
+    [[ "$name" != '.' && "$name" != '..' && "$name" != *'/'* && "$name" != *$'\n'* ]] || fail '--name must be a simple filename stem'
+fi
+require ffprobe
+require ffmpeg
+mkdir -p -- "$out_dir"
+out_dir=$(cd -- "$out_dir" && pwd -P)
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/bmusic.XXXXXXXX")
+trap 'rm -rf -- "$tmpdir"' EXIT
+
+# Use yt-dlp's post-download path, not a guess based on container extension.
+yt-dlp --no-playlist "${cookie_args[@]}" \
+    --format "$format" \
+    --paths "$tmpdir" \
+    --output '%(title).160B.%(ext)s' \
+    --print-to-file 'after_move:filepath' "$tmpdir/downloaded-path.txt" \
+    --no-simulate \
+    "$url"
+
+[[ -s "$tmpdir/downloaded-path.txt" ]] || fail 'yt-dlp did not report a downloaded file'
+IFS= read -r source < "$tmpdir/downloaded-path.txt"
+[[ -f "$source" ]] || fail "downloaded file not found: $source"
+filename=${source##*/}
+stem=${filename%.*}
+ext=${filename##*.}
+[[ -n "$name" ]] && stem=$name
+codec=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
+    -of default=noprint_wrappers=1:nokey=1 "$source" | head -n 1)
+[[ -n "$codec" ]] || fail 'no audio stream detected'
+
+# In auto mode, remux FLAC without re-encoding; otherwise retain container.
+case "$convert" in
+    auto)
+        if [[ "$codec" == flac ]]; then target_ext=flac; else target_ext=$ext; fi
+        ;;
+    none) target_ext=$ext ;;
+    flac) target_ext=flac ;;
+    mp3) target_ext=mp3 ;;
+esac
+
+target="${out_dir}/${stem}.${target_ext}"
+[[ ! -e "$target" && ! -L "$target" ]] || fail "destination already exists: $target"
+
+metadata=()
+[[ -z "$title" ]] || metadata+=(-metadata "title=$title")
+[[ -z "$artist" ]] || metadata+=(-metadata "artist=$artist")
+[[ -z "$album" ]] || metadata+=(-metadata "album=$album")
+
+if [[ "$target_ext" == "$ext" && ${#metadata[@]} -eq 0 ]]; then
+    mv -- "$source" "$target"
+else
+    codec_args=(-c:a copy)
+    if [[ "$convert" == flac && "$codec" != flac ]]; then
+        codec_args=(-c:a flac)
+    elif [[ "$convert" == mp3 && "$codec" != mp3 ]]; then
+        codec_args=(-c:a libmp3lame -q:a 2)
+    fi
+    ffmpeg -hide_banner -loglevel error -nostdin -n \
+        -i "$source" -map 0:a:0 -vn -map_metadata 0 \
+        "${codec_args[@]}" "${metadata[@]}" "$target"
+fi
+printf 'Saved: %s\n' "$target"

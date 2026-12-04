@@ -232,7 +232,7 @@ mpc update
 
 mkdir -p "${HOME}/.config/rmpc"
 mkdir -p "${HOME}/.config/rmpc/themes"
-rmpc config > "${HOME}/.config/rmpc/config.ron"
+# From the dotfiles checkout: stow --no-folding -t "${HOME}" rmpc
 rmpc theme > "${HOME}/.config/rmpc/themes/custom.ron"
 
 # screenshot
