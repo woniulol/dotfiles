@@ -1,0 +1,66 @@
+# General Configuration
+[general]
+import = ["~/.config/alacritty/dank-theme.toml"]
+live_config_reload = true
+
+# Font Configuration
+[font]
+normal = { family = "AnnotationM Nerd Font Mono", style = "Medium" }
+bold = { style = "ExtraBold" }
+italic = { style = "Italic" }
+bold_italic = { style = "ExtraBold Italic" }
+size = 12.0
+
+# Window Configuration
+[window]
+decorations = "None"
+padding = { x = 10, y = 10 }
+opacity = 0.75
+
+# Cursor Configuration
+[cursor]
+style = { shape = "Block", blinking = "Never" }
+
+# Scrollback
+[scrolling]
+history = 10240
+
+# Terminal Features
+[mouse]
+hide_when_typing = false
+
+[selection]
+save_to_clipboard = true
+
+[terminal]
+osc52 = "CopyPaste"
+
+# URL hints
+[[hints.enabled]]
+regex = 'https?://[^\s<>"`]+'
+hyperlinks = true
+post_processing = true
+command = "xdg-open"
+mouse.enabled = true
+binding = { key = "O", mods = "Control|Shift" }
+
+# File path hints
+[[hints.enabled]]
+regex = '(?:~?/|\.\.?/|[\w.@%+~-]+/)[\w.@%+~/-]+'
+action = "Paste"
+binding = { key = "P", mods = "Control|Shift" }
+
+# Keybinds
+# Ctrl + Shift + O     : match built-in URL hints
+# Ctrl + Shift + Space : copy mode
+
+[keyboard]
+bindings = [
+
+    # Copy and exit Vi mode
+    { key = "Y", mode = "Vi|~Search", action = "Copy" },
+    { key = "Y", mode = "Vi|~Search", action = "ClearSelection" },
+
+    { key = "Escape", mode = "Vi|~Search", action = "ClearSelection" },
+    { key = "Escape", mode = "Vi|~Search", action = "ToggleViMode" },
+]
