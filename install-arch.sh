@@ -103,7 +103,8 @@ dms-greeter sync
 sudo pacman -Syu \
   nvidia-open \
   nvidia-utils \
-  nvidia-prime
+  nvidia-prime \
+  switcheroo-control
 
 # reboot the system first
 nvidia-smi
@@ -232,7 +233,6 @@ mpc update
 
 mkdir -p "${HOME}/.config/rmpc"
 mkdir -p "${HOME}/.config/rmpc/themes"
-# From the dotfiles checkout: stow --no-folding -t "${HOME}" rmpc
 rmpc theme > "${HOME}/.config/rmpc/themes/custom.ron"
 
 # screenshot
@@ -262,7 +262,7 @@ sudo pacman -S ttf-monofur-nerd
 sudo pacman -S ttf-annotationmono-nerd
 
 # backup
-sudo pacman -S --needed timeshift
+sudo pacman -S --needed timeshift cronie
 sudo systemctl enable --now cronie.service
 
 # gaming
@@ -288,7 +288,7 @@ sudo pacman -Syu --needed \
 # sidebutton
 sudo pacman -S --needed libinput-tools
 sudo pacman -S --needed piper libratbag
-sudo systemctl start ratbagd.servicea
+sudo systemctl start ratbagd.service
 # piper => to do the configuration
 
 # whiteboard
