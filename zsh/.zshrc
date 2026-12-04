@@ -70,10 +70,10 @@ export FZF_DEFAULT_OPTS="
 # <A-c>: find the path and cd to it
 source <(fzf --zsh)
 
-fw() {
-  aerospace list-windows --all \
-  | fzf --bind "enter:become(aerospace focus --window-id {1})"
-}
+# fw() {
+#   aerospace list-windows --all \
+#   | fzf --bind "enter:become(aerospace focus --window-id {1})"
+# }
 
 # Color for zsh-autosuggestion virtual text.
 # export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=244"
@@ -90,16 +90,16 @@ zle -N vicmd_edit_command_line
 bindkey -M vicmd 'v' vicmd_edit_command_line
 
 # Insert git commit command and move cursor to the middle with Ctrl+x p+c
-gc_commit_widget() {
-  BUFFER='git commit -m ""'
-  CURSOR=$(( ${#BUFFER} - 1 ))   # place cursor between the quotes
-  zle vi-insert                  # switch to insert mode
-}
-zle -N gc_commit_widget
-bindkey -M vicmd 'gc' gc_commit_widget
+# gc_commit_widget() {
+#   BUFFER='git commit -m ""'
+#   CURSOR=$(( ${#BUFFER} - 1 ))   # place cursor between the quotes
+#   zle vi-insert                  # switch to insert mode
+# }
+# zle -N gc_commit_widget
+# bindkey -M vicmd 'gc' gc_commit_widget
 
 # . "${HOME}/.local/bin/env"
-. "${HOME}/.cargo/env"
+# . "${HOME}/.cargo/env"
 
 # ====== BLOCK START ======
 # History configuration
@@ -128,57 +128,59 @@ bindkey -M viins '^J' history-beginning-search-forward
 # eval "$(starship init zsh)"
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "${NVM_DIR}/nvm.sh" ] && \. "${NVM_DIR}/nvm.sh" --no-use
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-zmx-select() {
-  local display
-  display=$(zmx list 2>/dev/null | while IFS=$'\t' read -r name pid clients created dir; do
-    name=${name#*name=}
-    created=${created#*created=}
-    dir=${dir#*start_dir=}
-
-    if [[ "$created" =~ ^[0-9]+$ ]]; then
-      created=$(date -d "@$created" +"%Y-%m-%d %H:%M:%S" 2>/dev/null || echo "$created")
-    fi
-
-    printf "%-20s  %-19s  %s\n" "$name" "$created" "$dir"
-  done)
-
-  local output query key selected session_name
-  output=$({ [[ -n "$display" ]] && echo "$display"; } | fzf \
-    --print-query \
-    --expect=ctrl-o \
-    --height=80% \
-    --reverse \
-    --prompt="zmx> " \
-    --header="Enter: select | Ctrl-O: create new" \
-  )
-  local rc=$?
-
-  query=$(echo "$output" | sed -n '1p')
-  key=$(echo "$output" | sed -n '2p')
-  selected=$(echo "$output" | sed -n '3p')
-
-  if [[ "$key" == "ctrl-o" && -n "$query" ]]; then
-    session_name="$query"
-  elif [[ $rc -eq 0 && -n "$selected" ]]; then
-    session_name=$(echo "$selected" | awk '{print $1}')
-  elif [[ -n "$query" ]]; then
-    session_name="$query"
-  else
-    return 130
-  fi
-
-  zmx attach "$session_name"
-}
+# zmx-select() {
+#   local display
+#   display=$(zmx list 2>/dev/null | while IFS=$'\t' read -r name pid clients created dir; do
+#     name=${name#*name=}
+#     created=${created#*created=}
+#     dir=${dir#*start_dir=}
+#
+#     if [[ "$created" =~ ^[0-9]+$ ]]; then
+#       created=$(date -d "@$created" +"%Y-%m-%d %H:%M:%S" 2>/dev/null || echo "$created")
+#     fi
+#
+#     printf "%-20s  %-19s  %s\n" "$name" "$created" "$dir"
+#   done)
+#
+#   local output query key selected session_name
+#   output=$({ [[ -n "$display" ]] && echo "$display"; } | fzf \
+#     --print-query \
+#     --expect=ctrl-o \
+#     --height=80% \
+#     --reverse \
+#     --prompt="zmx> " \
+#     --header="Enter: select | Ctrl-O: create new" \
+#   )
+#   local rc=$?
+#
+#   query=$(echo "$output" | sed -n '1p')
+#   key=$(echo "$output" | sed -n '2p')
+#   selected=$(echo "$output" | sed -n '3p')
+#
+#   if [[ "$key" == "ctrl-o" && -n "$query" ]]; then
+#     session_name="$query"
+#   elif [[ $rc -eq 0 && -n "$selected" ]]; then
+#     session_name=$(echo "$selected" | awk '{print $1}')
+#   elif [[ -n "$query" ]]; then
+#     session_name="$query"
+#   else
+#     return 130
+#   fi
+#
+#   zmx attach "$session_name"
+# }
 
 # Alias
 alias ls='eza -lh --group-directories-first --icons=auto'
 alias lsa='ls -a'
 alias lt='eza --tree --level=2 --long --icons --git'
 alias lta='lt -a'
-alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+# alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+alias ff="fastfetch"
 alias sv="source .venv/bin/activate"
 alias dv="deactivate"
 alias gfa="git fetch --all"
@@ -198,3 +200,5 @@ alias zz="zmx-select"
 #
 # # kimi-code
 # export PATH="/Users/jnwang/.kimi-code/bin:$PATH"
+
+export PATH="${HOME}/.cargo/bin:${PATH}"
