@@ -541,5 +541,6 @@
   },
   "matugenTemplateAlacritty": true,
   "m3ElevationIntensity": 12,
-  "m3ElevationOpacity": 30
+  "m3ElevationOpacity": 30,
+  "useAutoLocation": true
 }
