@@ -570,5 +570,6 @@
   "m3ElevationOpacity": 30,
   "motionDuration": 0,
   "controlCenterColumns": 8,
-  "displayShowDisconnected": false
+  "displayShowDisconnected": false,
+  "useAutoLocation": true
 }
