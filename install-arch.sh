@@ -303,3 +303,8 @@ sudo systemctl enable --now tailscaled.service
 sudo tailscale up
 # tailscale status
 # tailscale ip -4
+
+# pdf Okular
+sudo pacman -S okular
+# set as default pdf viewer
+xdg-mime default org.kde.okular.desktop application/pdf
