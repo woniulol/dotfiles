@@ -13,6 +13,7 @@ pacstrap -K /mnt \
 
 sudo systemctl enable --now NetworkManager
 sudo systemctl enable --now systemd-resolved.service
+sudo systemctl enable --now systemd-timesyncd.service
 
 nmcli radio wifi on
 nmcli device wifi list
