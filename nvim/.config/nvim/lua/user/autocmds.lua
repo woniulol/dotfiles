@@ -23,7 +23,7 @@ autocmd("TextYankPost", {
 	desc = "highlight when yanking text",
 	group = general,
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op()
 	end,
 })
 
